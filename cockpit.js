@@ -20,6 +20,14 @@ class PatioCockpit {
   const ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,rect.width,rect.height);
   return {ctx,width:rect.width,height:rect.height};
  }
+ static driverCamera(state,width,height,principalX=.295){
+  const forward={x:Math.sin(state.angle),y:-Math.cos(state.angle)},right={x:Math.cos(state.angle),y:Math.sin(state.angle)};
+  const eye=16,focal=width*.84;
+  // Recorte vertical mantém a base do para-brisa e a referência no mesmo lugar
+  // ao redimensionar, sem alterar a altura dos olhos ou abrir o campo de visão.
+  return {x:state.x+forward.x*13-right.x*6,y:state.y+forward.y*13-right.y*6,
+   angle:state.angle,eye,focal,principalX,horizon:.574-(eye-2.4)*focal/(80*height)};
+ }
  static cameraPoint(point,camera){
   const dx=point.x-camera.x,dy=point.y-camera.y;
   return {x:dx*Math.cos(camera.angle)+dy*Math.sin(camera.angle),depth:dx*Math.sin(camera.angle)-dy*Math.cos(camera.angle),z:point.z||0};
@@ -33,7 +41,7 @@ class PatioCockpit {
   }
   return output;
  }
- static project(point,width,height,camera){return {x:width*.5+point.x*camera.focal/point.depth,y:height*camera.horizon+(camera.eye-point.z)*camera.focal/point.depth};}
+ static project(point,width,height,camera){return {x:width*(camera.principalX??.5)+point.x*camera.focal/point.depth,y:height*camera.horizon+(camera.eye-point.z)*camera.focal/point.depth};}
  polygon(ctx,points,color,camera,width,height,stroke){
   const clipped=PatioCockpit.clip(points.map(p=>PatioCockpit.cameraPoint(p,camera)));if(clipped.length<3)return;
   const projected=clipped.map(p=>PatioCockpit.project(p,width,height,camera));
@@ -91,12 +99,17 @@ class PatioCockpit {
  draw(){
   if(this.root.hidden||!this.state)return;
   const surface=this.fit(this.canvas);if(!surface)return;
-  const {ctx,width,height}=surface,state=this.state,forward={x:Math.sin(state.angle),y:-Math.cos(state.angle)},right={x:Math.cos(state.angle),y:Math.sin(state.angle)};
-  // Olhar à frente a partir do banco: campo mais fechado e menos chão visível.
-  // Câmera fixa em relação ao carro, sem abrir a visão durante a aproximação.
-  const camera={x:state.x+forward.x*13-right.x*6,y:state.y+forward.y*13-right.y*6,angle:state.angle,eye:16,focal:width*.84,horizon:.36};
+  const {ctx,width,height}=surface,state=this.state;
+  // O eixo à frente passa pelo volante, não pelo centro da tela.
+  const bounds=this.canvas.getBoundingClientRect(),wheel=this.root.closest('.map-wrap').querySelector('#fiat-emblem').getBoundingClientRect();
+  const principalX=wheel.width?(wheel.left+wheel.width/2-bounds.left)/width:.295;
+  const camera=PatioCockpit.driverCamera(state,width,height,principalX);
+  // Referência fixa do painel. Não acompanha a guia nem o progresso da manobra.
+  const reference=PatioCockpit.project({x:22.85,depth:80,z:2.4},width,height,camera);
+  const marker=this.root.querySelector('#cockpit-reference-point');
+  marker.style.left=`${reference.x/width*100}%`;marker.style.top=`${reference.y/height*100}%`;
   this.world(ctx,width,height,camera);
-  const reflection=this.fit(this.mirror);
+  const right={x:Math.cos(state.angle),y:Math.sin(state.angle)},reflection=this.fit(this.mirror);
   if(reflection){const {ctx:mirrorCtx,width:mw,height:mh}=reflection;mirrorCtx.save();mirrorCtx.translate(mw,0);mirrorCtx.scale(-1,1);this.world(mirrorCtx,mw,mh,{x:state.x+right.x*12,y:state.y+right.y*12,angle:state.angle+Math.PI,eye:15,focal:mw*.65,horizon:.19},true);mirrorCtx.restore();mirrorCtx.fillStyle='#34414c';mirrorCtx.beginPath();mirrorCtx.moveTo(0,0);mirrorCtx.lineTo(mw*.15,mh*.15);mirrorCtx.lineTo(mw*.25,mh);mirrorCtx.lineTo(0,mh);mirrorCtx.closePath();mirrorCtx.fill();}
   this.root.dataset.signal=state.signal;
   this.canvas.setAttribute('aria-label',`Visão ilustrativa de dentro do carro: opção ${state.place==='near'?1:2}, ${state.finished?'manobra concluída':'aproximação da guia'}.`);
