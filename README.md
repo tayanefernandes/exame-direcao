@@ -68,23 +68,3 @@ Seção #pontuacao atualizada em 16/11/2026 a partir do formulário de avaliaç�
 - A lista substitui os 39 exemplos anteriores pelos campos do formulário. Não incorpora as marcações do exame individual nem interpreta a validade de qualquer resultado.
 
 Fontes normativas: Resolução Contran 1.020/2025 (arts. 45 a 47), MBEDV versão 1.0 de janeiro de 2026, CTB consolidado na ANTT e comunicado do Detran-SP de 17/03/2026. Links e data da atualização estão na página. Revisar quando houver alteração normativa. O formulário é a fonte da seleção de itens, e não substitui a legislação.
-
-## Ambiente do pátio revisado por vídeo
-
-Atualização de 17/11/2026 com base na gravação fornecida do short https://www.youtube.com/shorts/HJ8Fikjb6R8. Reconstrução em código, sem redistribuir o vídeo ou imagens do autor.
-
-- As duas opções compartilham piso de blocos, canteiro com guia, galpão claro à esquerda, gradil e árvores à direita, cobertura transversal, pilares, sala de apoio e balizadores.
-- A opção 1 para antes da cobertura; um segundo carro ilustrativo segue à frente sob o telhado, representando o início visível da opção 2.
-- A opção 2 começa dentro da passagem coberta, atravessa o corredor livre e só aproxima à direita após sair da cobertura. A posição final após o telhado não aparece completa na gravação e permanece estimada.
-- Geometria em patio-environment.js compartilhada pelas vistas desenhada e interna. A câmera continua fixa no banco, com capô ocultando o chão próximo e retrovisor para conferir a guia.
-- Trajetórias verificadas com o contorno do carro para não cruzar a guia, sala ou apoios. As rodas direitas terminam sobre a faixa amarela. Medidas e pontos de giro são ilustrativos, sem levantamento dimensional do pátio.
-
-### Correção das proporções em 17/11/2026
-
-Corredor reduzido de 151 para 78 unidades de desenho, mantendo a largura do carro. A cobertura passou de aproximadamente 300 × 229 para 162 × 87 unidades; sala, canteiro, árvores e apoios foram reposicionados no mesmo modelo usado pelas vistas de cima e interna. A primeira parada está mais perto da cobertura e a segunda faz uma passagem mais curta. Proporções visuais, sem pretensão de reproduzir medidas reais.
-
-### Planta revista com Street View em 17/11/2026
-Substitui a compressão anterior por uma planta interpretada das vistas aérea e de rua: galpão longitudinal, faixa verde junto à fachada, corredor delimitado pelos canteiros, cobertura quadrada e sala lateral. O piso pavimentado deixa de ocupar todo o terreno. Pilares ficam nas bordas da passagem, com portões nos extremos. As duas vistas compartilham piso, canteiros, cobertura e obstáculos. As distâncias e o término da segunda manobra continuam estimados, sem levantamento métrico.
-
-### Alinhamento direto da imagem aérea
-A referência é a imagem completa de 602 × 763 pixels. Galpão e cobertura foram traçados em coordenadas dessa imagem; a transformação uniforme (1,5 com origem 150,500) é a mesma no SVG da foto e do desenho. Os enquadramentos por opção não mudam ao trocar de vista. O botão Comparar sobrepõe a planta à imagem para conferência. Árvores ocultam parte do piso; limites ocultos, sala e pilares continuam aproximados a partir das vistas de rua.
